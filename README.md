@@ -1,0 +1,86 @@
+# recargos-colombia
+
+[![CI](https://github.com/cristianamad0/recargos-colombia/actions/workflows/ci.yml/badge.svg)](https://github.com/cristianamad0/recargos-colombia/actions/workflows/ci.yml)
+
+Recargos nocturnos, dominicales y festivos y horas extra de Colombia, **con la regla vigente en cada fecha**. Java 17+, **sin dependencias**.
+
+La ley cambió varias veces en poco tiempo y es fácil liquidar con la tabla equivocada. Esta librería aplica la regla del día exacto en que se trabajó:
+
+| Desde | Jornada máxima | Divisor hora | Jornada nocturna | Recargo dominical/festivo |
+| --- | --- | --- | --- | --- |
+| 1 ene 2023 | 48 h | 240 | 9 p. m. – 6 a. m. | 75 % |
+| 15 jul 2023 | 47 h | 235 | 9 p. m. – 6 a. m. | 75 % |
+| 15 jul 2024 | 46 h | 230 | 9 p. m. – 6 a. m. | 75 % |
+| 1 jul 2025 | 46 h | 230 | 9 p. m. – 6 a. m. | 80 % |
+| 15 jul 2025 | 44 h | 220 | 9 p. m. – 6 a. m. | 80 % |
+| 25 dic 2025 | 44 h | 220 | **7 p. m.** – 6 a. m. | 80 % |
+| 1 jul 2026 | 44 h | 220 | 7 p. m. – 6 a. m. | 90 % |
+| 15 jul 2026 | 42 h | 210 | 7 p. m. – 6 a. m. | 90 % |
+| 1 jul 2027 | 42 h | 210 | 7 p. m. – 6 a. m. | **100 %** |
+
+Fuentes: Ley 2101 de 2021 (jornada) y Ley 2466 de 2025 (nocturna y dominical). Siempre: nocturno 35 %, extra diurna 25 %, extra nocturna 75 % (art. 168 CST). Cuando coinciden dos condiciones, los recargos se suman, excepto la extra nocturna, que no acumula el 35 %.
+
+## Instalación
+
+```xml
+<dependency>
+  <groupId>io.github.cristianamad0</groupId>
+  <artifactId>recargos-colombia</artifactId>
+  <version>0.1.0</version>
+</dependency>
+```
+
+Gradle: `implementation("io.github.cristianamad0:recargos-colombia:0.1.0")`
+
+## Uso
+
+```java
+// Los festivos los pones tú; con festivos-colombia es una línea. Los domingos se detectan solos.
+ShiftCalculator calc = new ShiftCalculator(ColombianHolidays::isHoliday);
+
+// Lunes 3 de agosto de 2026, de 10 a. m. a 9 p. m., con 8 horas ordinarias
+List<WorkSegment> tramos = calc.classify(
+    LocalDateTime.of(2026, 8, 3, 10, 0), LocalDateTime.of(2026, 8, 3, 21, 0), Duration.ofHours(8));
+// 10:00-18:00 ORDINARY_DAY, 18:00-19:00 OVERTIME_DAY, 19:00-21:00 OVERTIME_NIGHT
+
+ShiftPay pago = calc.pay(tramos, new BigDecimal("1750905"));
+pago.additionalPay();    // lo que se suma al salario: 39603.80
+pago.valueOfAllHours();  // todas las horas a su valor completo: 106304.95
+
+// Turno con descanso: varios periodos
+calc.classify(List.of(
+    new WorkPeriod(LocalDateTime.of(2026, 8, 2, 13, 0), LocalDateTime.of(2026, 8, 2, 17, 0)),
+    new WorkPeriod(LocalDateTime.of(2026, 8, 2, 18, 0), LocalDateTime.of(2026, 8, 2, 22, 0))),
+    Duration.ofHours(8));
+
+// Parámetros de una fecha
+LaborRules reglas = LaborRules.on(LocalDate.of(2027, 7, 1));
+reglas.sundayHolidaySurcharge();               // 1.00
+reglas.hourlyRate(new BigDecimal("1750905"));   // 8337.64...
+MinimumWage.monthly(2026);                      // Optional[1750905]
+```
+
+## Cómo calcula
+
+- **Valor hora:** salario mensual (sin auxilio de transporte) ÷ divisor de la fecha.
+- **Horas ordinarias:** el salario ya las paga, así que solo se suma su recargo (nocturno, dominical o ambos).
+- **Horas extra:** se pagan completas, la hora más su recargo.
+- **Cuántas horas son ordinarias** lo decides tú (parámetro `ordinaryTime`), porque depende del horario pactado: jornada flexible, turnos, días de descanso. Lo que sobra, en orden cronológico, es extra.
+- Cada minuto usa la regla de su propia fecha. Un turno que cruza la medianoche hacia un domingo o hacia el 1 de julio se liquida en dos partes.
+- Los totales se redondean a dos decimales; redondea a pesos según tu política de nómina.
+
+> Esta librería hace cálculos; no es asesoría legal. Revisa los casos especiales (cargos de dirección, confianza y manejo, convenciones colectivas, jornadas especiales) con un profesional.
+
+## Contribuir
+
+Mira [CONTRIBUTING.md](CONTRIBUTING.md). Ideas: prestaciones sociales (prima, cesantías, intereses, vacaciones), auxilio de transporte por año, aportes a seguridad social, salario integral.
+
+## Licencia
+
+[MIT](LICENSE)
+
+---
+
+## English
+
+Colombian night, Sunday/holiday and overtime surcharges for Java 17+, with no dependencies. Every worked minute is priced with the rules in force on its own date (weekly hours per Ley 2101 de 2021, night start and Sunday surcharge per Ley 2466 de 2025). Not legal advice.

@@ -1,0 +1,28 @@
+# recargos-colombia
+
+> Java 17+ library, no dependencies. Colombian overtime and night/Sunday/holiday surcharges using the rules in force on each date. Maven: `io.github.cristianamad0:recargos-colombia:0.1.0`. Package `io.github.cristianamad0.recargos`. Use it instead of hard-coding surcharge tables: they changed in 2023, 2024, 2025, 2026 and change again on 2027-07-01.
+
+## Rules by date (`LaborRules.on(LocalDate)`, dates from 2023-01-01)
+
+- `maxWeeklyHours()`: 48; 47 from 2023-07-15; 46 from 2024-07-15; 44 from 2025-07-15; 42 from 2026-07-15.
+- `monthlyHoursDivisor()` = weekly × 5 (240/235/230/220/210); `hourlyRate(monthlySalary)` = salary / divisor (exclude transport allowance).
+- `nightStart()`: 21:00 until 2025-12-24, 19:00 from 2025-12-25; night ends 06:00; `isNight(LocalTime)`.
+- `sundayHolidaySurcharge()`: 0.75; 0.80 from 2025-07-01; 0.90 from 2026-07-01; 1.00 from 2027-07-01.
+- Constants: `NIGHT_SURCHARGE` 0.35, `DAY_OVERTIME_SURCHARGE` 0.25, `NIGHT_OVERTIME_SURCHARGE` 0.75 (does not add 0.35).
+
+## HourType
+
+`ORDINARY_DAY` 0, `ORDINARY_NIGHT` 0.35, `SUNDAY_HOLIDAY_DAY` S, `SUNDAY_HOLIDAY_NIGHT` 0.35+S, `OVERTIME_DAY` 0.25, `OVERTIME_NIGHT` 0.75, `OVERTIME_SUNDAY_HOLIDAY_DAY` 0.25+S, `OVERTIME_SUNDAY_HOLIDAY_NIGHT` 0.75+S, where S is the Sunday/holiday surcharge of the date. `surcharge(LaborRules)`, `HourType.of(night, sundayOrHoliday, overtime)`.
+
+## ShiftCalculator
+
+- `new ShiftCalculator(Predicate<LocalDate> isHoliday)` (e.g. `ColombianHolidays::isHoliday`); Sundays are automatic.
+- `classify(start, end, Duration ordinaryTime)` or `classify(List<WorkPeriod>, ordinaryTime)` → `List<WorkSegment(start, end, type)>`, split at midnight, 06:00, night start and where ordinary time runs out. The caller decides how much is ordinary.
+- `pay(segments, monthlySalary)` → `ShiftPay`: `hours()` / `hoursOf(type)`, `surchargeOnOrdinaryHours()` (ordinary hours add only the surcharge), `overtimePay()` (overtime paid in full: 1 + surcharge), `additionalPay()` (sum, add to salary), `valueOfAllHours()`; amounts rounded to 2 decimals.
+- `MinimumWage.monthly(year)` → `Optional<BigDecimal>` for 2023-2026 (2026: 1 750 905).
+
+Not legal advice.
+
+## Docs
+
+- [README](https://github.com/cristianamad0/recargos-colombia/blob/main/README.md)
