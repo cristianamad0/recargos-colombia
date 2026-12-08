@@ -1,6 +1,6 @@
 # recargos-colombia
 
-[![CI](https://github.com/cristianamad0/recargos-colombia/actions/workflows/ci.yml/badge.svg)](https://github.com/cristianamad0/recargos-colombia/actions/workflows/ci.yml) [![Maven Central](https://img.shields.io/maven-central/v/io.github.cristianamad0/recargos-colombia)](https://central.sonatype.com/artifact/io.github.cristianamad0/recargos-colombia)
+[![CI](https://github.com/cristianamad0/recargos-colombia/actions/workflows/ci.yml/badge.svg)](https://github.com/cristianamad0/recargos-colombia/actions/workflows/ci.yml) [![Maven Central](https://img.shields.io/maven-central/v/io.github.cristianamad0/recargos-colombia)](https://central.sonatype.com/artifact/io.github.cristianamad0/recargos-colombia) [![Javadoc](https://www.javadoc.io/badge/io.github.cristianamad0/recargos-colombia.svg)](https://www.javadoc.io/doc/io.github.cristianamad0/recargos-colombia)
 
 Recargos nocturnos, dominicales y festivos y horas extra de Colombia, **con la regla vigente en cada fecha**. Java 17+, **sin dependencias**.
 
