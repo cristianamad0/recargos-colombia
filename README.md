@@ -71,6 +71,22 @@ MinimumWage.monthly(2026);                      // Optional[1750905]
 
 > Esta librería hace cálculos; no es asesoría legal. Revisa los casos especiales (cargos de dirección, confianza y manejo, convenciones colectivas, jornadas especiales) con un profesional.
 
+## Promesas y cómo se comprueban
+
+Solo aparece aquí lo que una prueba o el build revisa. Las pruebas de propiedades generan miles de casos al azar con una semilla fija, así que si una falla, el mensaje trae el caso y se repite igual.
+
+| Promesa | Cómo se comprueba |
+| --- | --- |
+| Los tramos cubren el turno completo, sin huecos, sin cruces y sin pasar la medianoche | `PropiedadesTest`, en 5.000 turnos al azar entre 2023 y 2028, de hasta 30 horas. |
+| Las horas ordinarias son exactamente las pedidas, y el resto son extras | `PropiedadesTest`, en los mismos turnos. |
+| Cada minuto tiene el tipo que corresponde: diurno o nocturno según la fecha, dominical o festivo, ordinario o extra | `PropiedadesTest` revisa 20 minutos al azar de cada turno contra una regla escrita aparte en la prueba. |
+| Recargos más extras dan el pago adicional, las horas por tipo suman el turno, y más salario nunca da menos pago | `PropiedadesTest`, con salarios al azar (diferencia máxima de un centavo por redondeo). |
+| Funciona en Java 17 y 21 | CI compila y corre todas las pruebas en ambas versiones en cada cambio. |
+| La cobertura no baja | JaCoCo mide líneas y ramas cubiertas; el build falla si quedan por debajo del piso fijado en `pom.xml`. La cifra de cada ejecución aparece en el resumen del job de CI. |
+| Los casos conocidos dan el resultado esperado | 13 pruebas de ejemplo con valores escritos a mano. |
+
+No cubren: las pruebas no revisan convenciones colectivas ni acuerdos de empresa; solo las reglas de ley que describe la sección Cómo calcula.
+
 ## Seguridad
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/cristianamad0/recargos-colombia/badge)](https://scorecard.dev/viewer/?uri=github.com/cristianamad0/recargos-colombia)
@@ -92,3 +108,5 @@ Mira [CONTRIBUTING.md](CONTRIBUTING.md). Ideas: prestaciones sociales (prima, ce
 ## English
 
 Colombian night, Sunday/holiday and overtime surcharges for Java 17+, with no dependencies. Every worked minute is priced with the rules in force on its own date (weekly hours per Ley 2101 de 2021, night start and Sunday surcharge per Ley 2466 de 2025). Not legal advice.
+
+What is tested: property-based tests over thousands of random inputs (fixed seed, so any failure can be replayed), plus example tests; CI on Java 17 and 21; a JaCoCo line and branch coverage floor that fails the build if coverage drops. Details in the Spanish table above.
